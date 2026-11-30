@@ -29,6 +29,7 @@ class Post(models.Model):
         on_delete=models.PROTECT,
         related_name="posts",
     )
+    slug = models.SlugField(verbose_name="Слаг", unique=True)
 
     class Meta:
             verbose_name = "Публикации"

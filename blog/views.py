@@ -3,10 +3,11 @@ from django.core.paginator import Paginator
 from django.shortcuts import render
 from django.http import HttpResponse
 from dataclasses import dataclass
-from .data import CATEGORIES, POSTS
+# from .data import CATEGORIES, POSTS
 from django.utils import timezone
+from django.shortcuts import get_object_or_404
 
-from .models import Post
+from .models import Post, Category
 
 
 
@@ -45,7 +46,7 @@ def post_list(request):
     context = {
         "posts": page_obj.object_list,
         "page_obj": page_obj,
-        "categories": CATEGORIES,
+        "categories": Category.objects.all(),
         "page_title": "Межпространственный блог",
         "q": q,
         "cat": cat,
@@ -57,22 +58,22 @@ def post_list(request):
     return render(request, "blog/post_list.html", context)
 
 def post_detail(request, post_id=None, post_slug=None):
-    for post in POSTS:
-        matches_id = post_id is not None and post["id"] == post_id
-        matches_slug = post_slug is not None and post["slug"] == post_slug
-        if post["is_published"] and (matches_id or matches_slug):
-            context = {
-                "post": post,
-                "categories": CATEGORIES,
-                "page_title": post["title"],
-            }
-            return render(request, "blog/post_detail.html", context)
-    error_message = (
-        f"Пост с id={post_id} не найден"
-        if post_id
-        else f"Пост с slug={post_slug} не найден"
-    )
-    raise Http404(404, error_message)
+
+    if post_id is not None:
+        post = get_object_or_404(Post, id=post_id)
+    else:
+        post = get_object_or_404(Post, slug=post_slug)
+
+    categories = Category.objects.all()
+
+    context = {
+        "post": post,
+        "categories": categories,
+        "page_title": post.title,
+    }
+    return render(request, "blog/post_detail.html", context)
+
+    
 
 def clock_views(request):
     return render(request, "blog/clock.html", {"now": timezone.localtime()})
@@ -87,11 +88,13 @@ def clock_fragment(request):
 def post_card_fragment(request, post_slug):
     import time
     time.sleep(2)  # имитация долгой работы сервера
-    for post in POSTS:
-        if post["slug"] == post_slug and post["is_published"]:
-            context = {"post": post}
-            return render(request, "blog/post_card_include.html", context)
-    raise Http404(404, f"Пост с slug={post_slug} не найден")
+
+    # Делаем нормальный запрос в БД через Slug
+    # TODO Что будет если пост удалили? 
+    post = Post.objects.filter(slug=post_slug).first()
+    context = {"post": post}
+    return render(request, "blog/post_card_include.html", context)
+    
 
 def search_experiment(request):
     query_method = request.method

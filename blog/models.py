@@ -16,6 +16,20 @@ class Category(models.Model):
     def __str__(self):
         return self.name
 
+class Tag(models.Model):
+    """
+    Теги публикации М2М с публикациями. 
+    """
+    name = models.CharField(verbose_name="Название", max_length=50)
+    slug = models.SlugField(verbose_name="Слаг", unique=True, allow_unicode=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = "Тег"
+        verbose_name_plural = "Теги"
+        ordering = ["name"]
 
 class Post(models.Model):
     """
@@ -30,6 +44,7 @@ class Post(models.Model):
         related_name="posts",
     )
     slug = models.SlugField(verbose_name="Слаг", unique=True)
+    tags = models.ManyToManyField(Tag, verbose_name="Теги", related_name="posts", blank=True)
 
     class Meta:
             verbose_name = "Публикации"
@@ -38,7 +53,8 @@ class Post(models.Model):
     
     def __str__(self):
         return self.title
-    
+
+
 """
 Создадим несколько категорий
 

@@ -22,10 +22,14 @@ def post_list(request):
     posts = Post.objects.order_by("-id")
 
     if cat:
-        posts = [post for post in posts if post["category"]["name"] == cat]
-
+        posts = posts.filter(category__name=cat)
     if q:
-        posts = [post for post in posts if q.lower() in post["title"].lower()]
+        # __icontains - поиск без учета регистра НЕ РАБОТАЕТ НА SQLITE
+        # __contains - поиск с учетом регистра
+        # __iregex - поиск по регулярному выражению без учета регистра
+        # re.escape(q) - экранирует спецсимволы в поисковом запросе, чтобы не ломать регулярку
+        import re
+        posts = posts.filter(title__iregex=re.escape(q))
 
 
     # Получаем номер страницы из Get- параметров

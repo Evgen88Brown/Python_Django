@@ -8,6 +8,13 @@
 <body>
     <h1>{{ post.title }}</h1>
     <p>{{ post.text }}</p>
+    <ul class="tags">
+        {% for tag in post.tags.all %}
+        <li>{{ tag.name }}</li>
+        {% empty %}
+        <li class="muted">Без тегов </li>
+        {% endfor %}
+    </ul>
     {% for category in categories %}
         <p>{{ category.name }}</p>
     {% endfor %}    

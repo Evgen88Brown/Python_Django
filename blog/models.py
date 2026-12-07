@@ -102,6 +102,34 @@ class Post(models.Model):
         validators=[MinValueValidator(1), MaxValueValidator(5)]
     )
 
+    description = models.TextField(
+        verbose_name="Краткое описание",
+        blank=True,
+        default=""
+    )
+    author = models.CharField(
+        verbose_name="Автор",
+        max_length=100,
+        blank=True,
+        default=""    
+        )
+
+    image = models.ImageField(
+        verbose_name="Обложки",
+        upload_to="posts/",
+        blank=True,
+        null=True
+    )
+
+    create_at = models.DateTimeField(
+        verbose_name="Дата создания",
+        auto_now_add=True
+    )
+    update_at = models.DateTimeField(
+        verbose_name="Дата обнавления",
+        auto_now=True
+    )
+
     class Meta:
             verbose_name = "Публикации"
             verbose_name_plural = "Публикации"

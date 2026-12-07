@@ -17,6 +17,8 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from blog import views
+from django.conf import settings
+from django.conf.urls.static import static
 
 
 urlpatterns = [
@@ -39,6 +41,9 @@ urlpatterns = [
     # path("search/", views.search_experiment, name="post_search"),
     path("lab/filters/", views.lab_filters, name="lab_filters"),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 """
 Конвертеры в Django URL

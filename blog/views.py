@@ -1,13 +1,12 @@
-from django.http import Http404
-from django.core.paginator import Paginator
-from django.shortcuts import render
-from django.http import HttpResponse
-from dataclasses import dataclass
-# from .data import CATEGORIES, POSTS
-from django.utils import timezone
-from django.shortcuts import get_object_or_404
 
-from .models import Post, Category
+
+from django.core.paginator import Paginator
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
+
+from .models import Category, Post
+
 
 
 
@@ -16,7 +15,7 @@ def index(request):
     return HttpResponse("<h1>Привет из Django 6.1!</h1>")
 
 def post_list(request):
-    q = request.GET.get("q", "")
+    q = request.GET.get("q", "").strip()
     cat = request.GET.get("cat", "").strip()
     # posts = [post for post in POSTS if post['is_published']]
     posts = Post.objects.order_by("-id")
@@ -28,7 +27,7 @@ def post_list(request):
         # __contains - поиск с учетом регистра
         # __iregex - поиск по регулярному выражению без учета регистра
         # re.escape(q) - экранирует спецсимволы в поисковом запросе, чтобы не ломать регулярку
-        import re
+       
         posts = posts.filter(title__iregex=re.escape(q))
 
 
@@ -94,8 +93,8 @@ def post_card_fragment(request, post_slug):
     time.sleep(2)  # имитация долгой работы сервера
 
     # Делаем нормальный запрос в БД через Slug
-    # TODO Что будет если пост удалили? 
-    post = Post.objects.filter(slug=post_slug).first()
+    
+    post = get_object_or_404(Post, slug=post_slug)
     context = {"post": post}
     return render(request, "blog/post_card_include.html", context)
     

@@ -1,5 +1,6 @@
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
+
 class Category(models.Model):
     """ 
     Категория публикаций. Один к многим публикаций
@@ -121,11 +122,11 @@ class Post(models.Model):
         null=True
     )
 
-    create_at = models.DateTimeField(
+    created_at = models.DateTimeField(
         verbose_name="Дата создания",
         auto_now_add=True
     )
-    update_at = models.DateTimeField(
+    updated_at = models.DateTimeField(
         verbose_name="Дата обнавления",
         auto_now=True
     )
